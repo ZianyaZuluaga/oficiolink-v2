@@ -1,7 +1,7 @@
 # 🛠️ OficioLink — El LinkedIn de los Especialistas Técnicos y de Oficios
 
 [![CI Build & Typecheck](https://img.shields.io/badge/CI_Build-Passing-10B981?style=for-the-badge&logo=githubactions&logoColor=white)](./.github/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/Versi%C3%B3n-1.0.0-FF2E3A?style=for-the-badge)](./package.json)
+[![Version](https://img.shields.io/badge/Versi%C3%B3n-2.0.0-FF2E3A?style=for-the-badge)](./package.json)
 [![React 19](https://img.shields.io/badge/React-19.0-DBF6FF?style=for-the-badge&logo=react&logoColor=0F172A)](https://react.dev/)
 [![TypeScript 5.7](https://img.shields.io/badge/TypeScript-5.7-0F172A?style=for-the-badge&logo=typescript&logoColor=DBF6FF)](https://www.typescriptlang.org/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4.0-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
@@ -9,6 +9,18 @@
 [![License: MIT](https://img.shields.io/badge/Licencia-MIT-475569?style=for-the-badge)](./LICENSE)
 
 > **OficioLink** es una plataforma digital diseñada para **dignificar y profesionalizar el sector técnico en México** (electricistas, plomeros, carpinteros, herreros, técnicos en climatización HVAC, pintores, albañiles y cerrajeros) mediante perfiles de alto impacto con portafolios visuales de trabajos reales (**"Antes y Después"**), validación de identidad (**INE + Biometría**) y un vínculo directo y seguro con clientes que necesitan contratar un servicio.
+
+---
+
+## 📚 Documentación del Proyecto
+
+Proyecto final de la materia **Ingeniería de Software** — ESCOM, IPN · Grupo **6CM3** · Profesor: **Ismael Rojas Mexicano**.
+
+| Documento | Contenido | Archivo |
+| :--- | :--- | :--- |
+| **Reporte final** | Planteamiento del problema, requisitos, modelado, estimación con puntos de función y COCOMO, presupuesto, pruebas y resultados. | [Reporte_Final_OficioLink_v2.0.pdf](docs/Reporte_Final_OficioLink_v2.0.pdf) |
+| **Manual técnico** | Arquitectura en cuatro capas, base de datos, 20 controles de seguridad, compilación, despliegue y mantenimiento. | [Manual_Tecnico_OficioLink_v2.0.pdf](docs/Manual_Tecnico_OficioLink_v2.0.pdf) |
+| **Manual de usuario** | Requisitos, instalación, uso de cada pantalla, manejo de errores, preguntas frecuentes y soporte. | [Manual_de_Usuario_OficioLink_v2.0.pdf](docs/Manual_de_Usuario_OficioLink_v2.0.pdf) |
 
 ---
 
@@ -69,16 +81,38 @@ La interfaz sigue una estética moderna estilo **Bento Grid**, bordes redondeado
 ```text
 OficioLink/
 ├── .github/
+│   ├── dependabot.yml              # Revisión semanal de dependencias npm y GitHub Actions
 │   └── workflows/
 │       └── ci.yml                  # Pipeline de Integración Continua (GitHub Actions)
+├── database/
+│   ├── 01_schema.sql               # 8 tablas normalizadas, extensiones y restricciones CHECK
+│   ├── 02_rls_policies.sql         # Políticas Row Level Security (FORCE RLS)
+│   ├── 03_security_triggers.sql    # Triggers anti-Mass Assignment, reseñas verificadas y auditoría
+│   └── 04_seed_data.sql            # Datos semilla de oficios y especialistas en México
+├── docs/
+│   ├── Reporte_Final_OficioLink_v2.0.pdf      # Reporte final del proyecto
+│   ├── Manual_Tecnico_OficioLink_v2.0.pdf     # Manual técnico
+│   └── Manual_de_Usuario_OficioLink_v2.0.pdf  # Manual de usuario
+├── scripts/
+│   └── check-secrets.mjs           # Escáner de secretos (Control #2)
 ├── src/
 │   ├── components/
+│   │   ├── BotProtectionWidget.tsx # Widget anti-bots (Turnstile + honeypot)
+│   │   ├── DemoFloatingBar.tsx     # Barra flotante del Modo Demo
 │   │   ├── Footer.tsx              # Pie de página con accesos rápidos e identidad visual
 │   │   ├── Navbar.tsx              # Barra de navegación superior responsiva con badges
 │   │   ├── ServiceRequestModal.tsx # Modal interactivo para solicitar servicio y cotizar
 │   │   └── TradeIcon.tsx           # Renderizador dinámico de iconos por categoría de oficio
 │   ├── data/
 │   │   └── mockData.ts             # Catálogo realista de especialistas, proyectos y solicitudes (MX)
+│   ├── security/
+│   │   ├── cryptoVault.ts          # Cifrado AES-256-GCM y hashing de contraseñas
+│   │   ├── fileUploadValidator.ts  # Validación de archivos por Magic Bytes
+│   │   ├── securityEngine.ts       # Motor de los 20 controles AppSec
+│   │   ├── validationSchemas.ts    # Esquemas estrictos con Zod
+│   │   └── xssSanitizer.ts         # Sanitización anti-XSS con DOMPurify
+│   ├── services/
+│   │   └── databaseService.ts      # Servicio de datos híbrido (Supabase + Zero-Config local)
 │   ├── types/
 │   │   └── oficiolink.ts           # Definiciones e interfaces estrictas de TypeScript
 │   ├── views/
@@ -86,7 +120,8 @@ OficioLink/
 │   │   ├── ExplorerView.tsx        # Buscador avanzado con filtros dinámicos
 │   │   ├── LandingView.tsx         # Página de inicio de alto impacto (Bento Grid)
 │   │   ├── OnboardingView.tsx      # Wizard de 4 pasos de registro y verificación INE/Biométrico
-│   │   └── ProfileView.tsx         # El "CV Visual" del especialista y modal de proyectos
+│   │   ├── ProfileView.tsx         # El "CV Visual" del especialista y modal de proyectos
+│   │   └── SecurityView.tsx        # Centro de ciberseguridad con pruebas en vivo
 │   ├── App.tsx                     # Orquestador de estado global, vistas y notificaciones
 │   ├── index.css                   # Configuración de Tailwind CSS v4 y tokens de color
 │   └── main.tsx                    # Punto de entrada de React 19
@@ -96,7 +131,9 @@ OficioLink/
 ├── index.html                      # Documento raíz con tipografías Plus Jakarta Sans e Inter
 ├── LICENSE                         # Licencia MIT
 ├── package.json                    # Scripts y dependencias del proyecto
+├── SECURITY.md                     # Política de seguridad y matriz de los 20 controles
 ├── tsconfig.json                   # Configuración de TypeScript
+├── vercel.json                     # Cabeceras de seguridad HTTP en Vercel
 └── vite.config.ts                  # Configuración de Vite + React + Tailwind CSS
 ```
 
@@ -111,7 +148,7 @@ OficioLink/
 
 ### 1. Clonar el repositorio
 ```bash
-git clone https://github.com/GuapoHF/oficiolink-v2.git
+git clone https://github.com/ZianyaZuluaga/oficiolink-v2.git
 cd oficiolink-v2
 ```
 

@@ -1,0 +1,42 @@
+# Pipeline de Integración Continua de OficioLink v2.0
+# Se ejecuta en cada push y pull request a main:
+#   Control #2  -> escaneo de secretos (scripts/check-secrets.mjs)
+#   Control #20 -> auditoría de dependencias (npm audit)
+#   Typecheck estricto y compilación de producción (tsc -b && vite build)
+name: CI Build & Typecheck
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Seguridad, typecheck y compilación
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v5
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: "Control #2: escaneo de secretos"
+        run: node scripts/check-secrets.mjs
+
+      - name: "Control #20: auditoría de dependencias"
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+      - name: Typecheck y compilación de producción
+        run: npm run build
